@@ -155,3 +155,96 @@ class CookingModeTests(GenerateMixin, TestCase):
         self.client.post("/save/")
         self.assertEqual(SavedRecipe.objects.count(), 1)
         self.assertEqual(SavedRecipe.objects.get().products, "Картоп, Жұмыртқа")
+
+
+from . import editor  # noqa: E402
+
+EDITED = {**GOOD, "title": "Табадағы омлет", "steps": ["Табаны қыздыр.", "Жұмыртқа құй."]}
+
+
+class RecipeEditorTests(TestCase):
+    def setUp(self):
+        self.item = SavedRecipe.objects.create(products="картоп", recipe=recipe_format.encode(GOOD))
+        self.base = f"/saved/{self.item.pk}"
+
+    def propose(self, answer=None, error=None, text="Пештің орнына табада дайындауға бейімде"):
+        with mock.patch.object(editor, "dotenv_values", fake_env), \
+                mock.patch.object(editor.genai, "Client", fake_client(answer, error)):
+            return self.client.post(self.base + "/propose/", {"request": text, "language": "kk"}, follow=True)
+
+    def pending_token(self):
+        return self.client.session[editor.PENDING_KEY]["token"]
+
+    def current(self):
+        self.item.refresh_from_db()
+        return recipe_format.decode(self.item.recipe)
+
+    def test_empty_request_and_errors_keep_original(self):
+        original = self.item.recipe
+        self.assertContains(self.propose(json.dumps(EDITED), text="ab"), "3–300")
+        self.propose("not json")
+        self.propose(json.dumps({**EDITED, "extra": 1}))
+        self.propose(None, RuntimeError("timeout"))
+        self.assertNotIn(editor.PENDING_KEY, self.client.session)
+        self.item.refresh_from_db()
+        self.assertEqual(self.item.recipe, original)
+
+    def test_propose_shows_candidate_without_saving(self):
+        response = self.propose(json.dumps(EDITED, ensure_ascii=False))
+        self.assertContains(response, "Табадағы омлет")
+        self.assertEqual(self.current()["title"], GOOD["title"])
+
+    def test_reject_keeps_original(self):
+        self.propose(json.dumps(EDITED, ensure_ascii=False))
+        self.client.post(self.base + "/reject/", {"token": self.pending_token()})
+        self.assertNotIn(editor.PENDING_KEY, self.client.session)
+        self.assertEqual(self.current()["title"], GOOD["title"])
+
+    def test_accept_updates_and_double_accept_does_nothing(self):
+        self.propose(json.dumps(EDITED, ensure_ascii=False))
+        token = self.pending_token()
+        self.client.post(self.base + "/accept/", {"token": token})
+        self.assertEqual(self.current()["title"], "Табадағы омлет")
+        response = self.client.post(self.base + "/accept/", {"token": token}, follow=True)
+        self.assertContains(response, "Белсенді ұсыныс жоқ")
+        self.assertEqual(self.current()["title"], "Табадағы омлет")
+        self.assertEqual(self.client.get(f"/cook/{self.item.pk}/").status_code, 200)
+
+    def test_stale_accept_does_not_overwrite(self):
+        self.propose(json.dumps(EDITED, ensure_ascii=False))
+        token = self.pending_token()
+        SavedRecipe.objects.filter(pk=self.item.pk).update(recipe=recipe_format.encode(ONE_STEP))
+        self.client.post(self.base + "/accept/", {"token": token})
+        self.assertEqual(self.current()["title"], ONE_STEP["title"])
+
+    def test_wrong_token_is_refused(self):
+        self.propose(json.dumps(EDITED, ensure_ascii=False))
+        self.client.post(self.base + "/accept/", {"token": "forged"})
+        self.assertEqual(self.current()["title"], GOOD["title"])
+
+    def test_undo_exactly_once(self):
+        original = self.item.recipe
+        self.propose(json.dumps(EDITED, ensure_ascii=False))
+        self.client.post(self.base + "/accept/", {"token": self.pending_token()})
+        undo_token = self.client.session[editor.UNDO_KEY]["token"]
+        self.client.post(self.base + "/undo/", {"token": undo_token})
+        self.item.refresh_from_db()
+        self.assertEqual(self.item.recipe, original)
+        response = self.client.post(self.base + "/undo/", {"token": undo_token}, follow=True)
+        self.assertContains(response, "Қайтаратын өзгеріс жоқ")
+        self.item.refresh_from_db()
+        self.assertEqual(self.item.recipe, original)
+
+    def test_get_is_not_allowed_for_actions_and_legacy_is_refused(self):
+        for action in ("propose", "accept", "reject", "undo"):
+            self.assertEqual(self.client.get(f"{self.base}/{action}/").status_code, 405)
+        legacy = SavedRecipe.objects.create(products="x", recipe="ескі мәтін")
+        self.assertEqual(self.client.get(f"/saved/{legacy.pk}/edit/").status_code, 422)
+
+    def test_demo_mode_without_key(self):
+        def demo_env(path=None):
+            return {"SMARTCHEF_DEMO": "1"}
+        with mock.patch.object(editor, "dotenv_values", demo_env):
+            response = self.client.post(self.base + "/propose/", {"request": "табада", "language": "kk"}, follow=True)
+        self.assertContains(response, "DEMO")
+        self.assertContains(response, "(өзгертілген)")

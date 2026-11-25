@@ -39,6 +39,9 @@
               <a class="link-button primary-link" href="{% url 'recipes:cook_saved' item.pk %}?language={{ language }}">
                 {% if language == "ru" %}▶ Режим готовки{% else %}▶ Дайындау режимі{% endif %}
               </a>
+              <a class="link-button" href="{% url 'recipes:edit_recipe' item.pk %}?language={{ language }}">
+                ✎ {% if language == "ru" %}Изменить с AI{% else %}AI-мен өзгерту{% endif %}
+              </a>
             </div>
           {% else %}
             <div class="recipe-text">{{ entry.text }}</div>

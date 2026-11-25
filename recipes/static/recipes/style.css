@@ -297,3 +297,22 @@ button:disabled { opacity: 0.45; cursor: not-allowed; }
   .cooking-buttons { grid-template-columns: 1fr; }
   .cooking-step-text { font-size: 1.15rem; }
 }
+
+/* Lab 7: recipe editor */
+.notice {
+  margin: 0 0 var(--gap);
+  padding: 14px 18px;
+  background: #EAF3EE;
+  color: var(--primary-dark);
+  border-radius: 14px;
+  font-weight: 600;
+}
+.edit-form, .undo-bar { margin-bottom: var(--gap); }
+.undo-bar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; }
+.compare { display: grid; gap: var(--gap); }
+@media (min-width: 960px) {
+  .compare.has-candidate { grid-template-columns: 1fr 1fr; align-items: start; }
+}
+.candidate { border: 2px dashed var(--accent); }
+.column-label { margin: 0 0 8px; font-weight: 700; color: var(--muted); display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.column-label .demo-badge { margin: 0; }

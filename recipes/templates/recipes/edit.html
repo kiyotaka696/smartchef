@@ -1,0 +1,97 @@
+{% load static %}<!DOCTYPE html>
+<html lang="{{ language }}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% if language == "ru" %}Изменим рецепт{% else %}Рецептті өзгертейік{% endif %} · SmartChef</title>
+  <link rel="stylesheet" href="{% static 'recipes/style.css' %}">
+  <script src="{% static 'recipes/editor.js' %}" defer></script>
+</head>
+<body>
+  <div class="page">
+    <header class="topbar">
+      <div>
+        <h1 class="brand">🍳 SmartChef</h1>
+        <p class="tagline">{% if language == "ru" %}Изменим рецепт вместе{% else %}Рецептті бірге өзгертейік{% endif %}</p>
+      </div>
+      <nav class="topbar-actions">
+        <a class="link-button" href="?language=kk" {% if language == "kk" %}aria-current="true"{% endif %}>Қазақша</a>
+        <a class="link-button" href="?language=ru" {% if language == "ru" %}aria-current="true"{% endif %}>Русский</a>
+        <a class="link-button" href="{% url 'recipes:saved_recipes' %}?language={{ language }}#recipe-{{ item.pk }}">
+          {% if language == "ru" %}← Мои рецепты{% else %}← Менің рецепттерім{% endif %}
+        </a>
+      </nav>
+    </header>
+
+    {% if messages %}
+      {% for message in messages %}
+        <p class="{% if message.level_tag == 'error' %}error{% else %}notice{% endif %}" role="status">{{ message }}</p>
+      {% endfor %}
+    {% endif %}
+
+    {% if undo_token %}
+      <form method="post" action="{% url 'recipes:undo_edit' item.pk %}" class="card undo-bar">
+        {% csrf_token %}
+        <input type="hidden" name="token" value="{{ undo_token }}">
+        <input type="hidden" name="language" value="{{ language }}">
+        <span>{% if language == "ru" %}Последнее изменение можно отменить один раз.{% else %}Соңғы өзгерісті бір рет қайтаруға болады.{% endif %}</span>
+        <button type="submit" class="ghost">↶ {% if language == "ru" %}Вернуть предыдущую версию{% else %}Алдыңғы нұсқаны қайтару{% endif %}</button>
+      </form>
+    {% endif %}
+
+    <form method="post" action="{% url 'recipes:propose_edit' item.pk %}" class="card edit-form" id="edit-form">
+      {% csrf_token %}
+      <input type="hidden" name="language" value="{{ language }}">
+      <label class="field-label" for="edit-request">
+        {% if language == "ru" %}Что изменить? (3–300 символов){% else %}Не өзгерту керек? (3–300 таңба){% endif %}
+      </label>
+      <textarea id="edit-request" name="request" rows="2" maxlength="300"
+        placeholder="{% if language == 'ru' %}например: приготовить на сковороде вместо духовки{% else %}мысалы: пештің орнына табада дайындауға бейімде{% endif %}">{{ user_request }}</textarea>
+      <button type="submit" class="primary" id="edit-submit"
+        data-wait="{% if language == 'ru' %}Ждём предложение…{% else %}Ұсынысты күтудеміз…{% endif %}">
+        {% if language == "ru" %}Получить предложение{% else %}Ұсыныс алу{% endif %}
+      </button>
+      <p class="hint" id="edit-waiting" role="status" hidden>
+        {% if language == "ru" %}AI готовит предложение. Сам рецепт не изменится, пока вы не примете его.{% else %}AI ұсыныс дайындап жатыр. Сіз қабылдамайынша рецепт өзгермейді.{% endif %}
+      </p>
+    </form>
+
+    <div class="compare {% if candidate %}has-candidate{% endif %}">
+      <section class="card">
+        <p class="column-label">{% if language == "ru" %}Текущая версия{% else %}Қазіргі нұсқа{% endif %}</p>
+        {% include "recipes/_recipe.html" with data=recipe %}
+      </section>
+
+      {% if candidate %}
+        <section class="card candidate">
+          <p class="column-label">
+            {% if language == "ru" %}Предложение AI (ещё не сохранено){% else %}AI ұсынысы (әлі сақталмаған){% endif %}
+            {% if pending_demo %}<span class="demo-badge">DEMO</span>{% endif %}
+          </p>
+          {% include "recipes/_recipe.html" with data=candidate %}
+          <div class="result-actions">
+            <form method="post" action="{% url 'recipes:accept_edit' item.pk %}">
+              {% csrf_token %}
+              <input type="hidden" name="token" value="{{ pending_token }}">
+              <input type="hidden" name="language" value="{{ language }}">
+              <button type="submit" class="accent">✓ {% if language == "ru" %}Принять{% else %}Қабылдау{% endif %}</button>
+            </form>
+            <form method="post" action="{% url 'recipes:reject_edit' item.pk %}">
+              {% csrf_token %}
+              <input type="hidden" name="token" value="{{ pending_token }}">
+              <input type="hidden" name="language" value="{{ language }}">
+              <button type="submit" class="ghost">✕ {% if language == "ru" %}Отклонить{% else %}Бас тарту{% endif %}</button>
+            </form>
+          </div>
+        </section>
+      {% endif %}
+    </div>
+
+    <p class="nav-link">
+      <a class="link-button primary-link" href="{% url 'recipes:cook_saved' item.pk %}?language={{ language }}">
+        ▶ {% if language == "ru" %}Режим готовки{% else %}Дайындау режимі{% endif %}
+      </a>
+    </p>
+  </div>
+</body>
+</html>
