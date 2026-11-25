@@ -23,8 +23,9 @@
     </header>
 
     <div class="saved-list">
-      {% for item in saved_recipes %}
-        <article class="card recipe-card">
+      {% for entry in saved_recipes %}
+        {% with item=entry.item %}
+        <article class="card recipe-card" id="recipe-{{ item.pk }}">
           <dl class="meta">
             <div><dt>{% if language == "ru" %}Продукты{% else %}Өнімдер{% endif %}</dt><dd>{{ item.products }}</dd></div>
             <div><dt>{% if language == "ru" %}Время{% else %}Уақыты{% endif %}</dt><dd>{{ item.minutes }} мин</dd></div>
@@ -32,8 +33,19 @@
             <div><dt>{% if language == "ru" %}Сохранено{% else %}Сақталған күні{% endif %}</dt><dd>{{ item.created_at|date:"d.m.Y H:i" }}</dd></div>
             {% if item.vegetarian %}<div><dt>{% if language == "ru" %}Режим{% else %}Режим{% endif %}</dt><dd>{% if language == "ru" %}Без мяса{% else %}Етсіз{% endif %}</dd></div>{% endif %}
           </dl>
-          <div class="recipe-text">{{ item.recipe }}</div>
+          {% if entry.data %}
+            {% include "recipes/_recipe.html" with data=entry.data %}
+            <div class="result-actions">
+              <a class="link-button primary-link" href="{% url 'recipes:cook_saved' item.pk %}?language={{ language }}">
+                {% if language == "ru" %}▶ Режим готовки{% else %}▶ Дайындау режимі{% endif %}
+              </a>
+            </div>
+          {% else %}
+            <div class="recipe-text">{{ entry.text }}</div>
+            <p class="hint">{% if language == "ru" %}Старый рецепт: режим готовки недоступен.{% else %}Ескі рецепт: дайындау режимі қолжетімсіз.{% endif %}</p>
+          {% endif %}
         </article>
+        {% endwith %}
       {% empty %}
         <div class="card empty">
           <p>{% if language == "ru" %}Сохранённых рецептов пока нет.{% else %}Әзірге сақталған рецепт жоқ.{% endif %}</p>

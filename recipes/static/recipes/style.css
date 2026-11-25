@@ -256,3 +256,44 @@ button, .link-button {
   .brand { font-size: 1.6rem; }
   .product-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
+
+/* Lab 6: structured recipe and cooking mode */
+.structured-recipe h3 { margin: 16px 0 6px; font-size: 1rem; color: var(--muted); }
+.recipe-title { overflow-wrap: anywhere; }
+.ingredients, .steps-list { margin: 0; padding-left: 22px; overflow-wrap: anywhere; }
+.ingredients li, .steps-list li { margin: 4px 0; }
+.result-actions { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-top: 16px; }
+.result-actions .save-form { margin: 0; }
+.demo-badge {
+  display: inline-block;
+  margin: 0 0 12px;
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: var(--accent);
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.cooking-page { max-width: 760px; }
+.cooking-title { overflow-wrap: anywhere; }
+.cooking-card { margin-bottom: var(--gap); }
+.cooking-progress {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 8px;
+  font-weight: 600;
+  color: var(--muted);
+}
+.progress-bar { height: 8px; margin: 10px 0 18px; background: var(--bg); border-radius: 999px; overflow: hidden; }
+.progress-bar div { height: 100%; width: 0; background: var(--primary); transition: width 0.2s; }
+.cooking-step-text { font-size: 1.3rem; line-height: 1.6; white-space: pre-wrap; overflow-wrap: anywhere; min-height: 4em; }
+.cooking-buttons { display: grid; grid-template-columns: 1fr 2fr; gap: 10px; margin-top: 16px; }
+.cooking-buttons .primary { margin-top: 0; }
+button:disabled { opacity: 0.45; cursor: not-allowed; }
+#cooking-step-label:focus, #cooking-finish-title:focus { outline: none; }
+
+@media (max-width: 480px) {
+  .cooking-buttons { grid-template-columns: 1fr; }
+  .cooking-step-text { font-size: 1.15rem; }
+}

@@ -1,0 +1,11 @@
+<div class="structured-recipe">
+  <h2 class="recipe-title">{{ data.title }}</h2>
+  <h3>{% if language == "ru" %}Ингредиенты{% else %}Ингредиенттер{% endif %}</h3>
+  <ul class="ingredients">
+    {% for item in data.ingredients %}<li>{{ item }}</li>{% endfor %}
+  </ul>
+  <h3>{% if language == "ru" %}Шаги{% else %}Қадамдар{% endif %}</h3>
+  <ol class="steps-list">
+    {% for step in data.steps %}<li>{{ step }}</li>{% endfor %}
+  </ol>
+</div>

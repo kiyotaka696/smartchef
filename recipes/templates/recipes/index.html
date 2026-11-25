@@ -112,14 +112,26 @@
 
     {% if recipe %}
       <section class="card result">
-        <h2>{% if language == "ru" %}Ваш рецепт{% else %}Сіздің рецептіңіз{% endif %}</h2>
-        <div class="recipe-text">{{ recipe }}</div>
-        {% if can_save %}
-          <form method="post" action="{% url 'recipes:save_recipe' %}" class="save-form">
-            {% csrf_token %}
-            <button type="submit" class="accent">{% if language == "ru" %}Сохранить{% else %}Сақтау{% endif %}</button>
-          </form>
+        {% if is_demo %}<p class="demo-badge">{% if language == "ru" %}Демо-режим: локальный пример, не ответ Gemini{% else %}Демо режим: жергілікті мысал, Gemini жауабы емес{% endif %}</p>{% endif %}
+        {% if recipe_data %}
+          {% include "recipes/_recipe.html" with data=recipe_data %}
+        {% else %}
+          <h2>{% if language == "ru" %}Ваш рецепт{% else %}Сіздің рецептіңіз{% endif %}</h2>
+          <div class="recipe-text">{{ recipe }}</div>
         {% endif %}
+        <div class="result-actions">
+          {% if recipe_data and has_draft %}
+            <a class="link-button primary-link" href="{% url 'recipes:cook_draft' %}?language={{ language }}">
+              {% if language == "ru" %}▶ Режим готовки{% else %}▶ Дайындау режимі{% endif %}
+            </a>
+          {% endif %}
+          {% if can_save %}
+            <form method="post" action="{% url 'recipes:save_recipe' %}" class="save-form">
+              {% csrf_token %}
+              <button type="submit" class="accent">{% if language == "ru" %}Сохранить{% else %}Сақтау{% endif %}</button>
+            </form>
+          {% endif %}
+        </div>
       </section>
     {% endif %}
   </div>

@@ -1,0 +1,25 @@
+{% load static %}<!DOCTYPE html>
+<html lang="{{ language }}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% if language == "ru" %}Режим готовки недоступен{% else %}Дайындау режимі қолжетімсіз{% endif %} · SmartChef</title>
+  <link rel="stylesheet" href="{% static 'recipes/style.css' %}">
+</head>
+<body>
+  <div class="page">
+    <header class="topbar">
+      <h1 class="brand">🍳 SmartChef</h1>
+    </header>
+    <section class="card">
+      <h2>{% if language == "ru" %}Режим готовки недоступен{% else %}Дайындау режимі қолжетімсіз{% endif %}</h2>
+      <p>
+        {% if language == "ru" %}Это старый рецепт в виде обычного текста. Мы не делим его на шаги автоматически, чтобы не придумать лишние действия. Текст рецепта можно открыть и прочитать как раньше.{% else %}Бұл қарапайым мәтін түріндегі ескі рецепт. Артық әрекет ойдан шықпауы үшін оны қадамдарға автоматты бөлмейміз. Рецепт мәтінін бұрынғыдай ашып оқуға болады.{% endif %}
+      </p>
+      <a class="link-button primary-link" href="{{ exit_url }}">
+        {% if language == "ru" %}← К рецепту{% else %}← Рецептке оралу{% endif %}
+      </a>
+    </section>
+  </div>
+</body>
+</html>

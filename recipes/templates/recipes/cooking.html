@@ -1,0 +1,72 @@
+{% load static %}<!DOCTYPE html>
+<html lang="{{ language }}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% if language == "ru" %}Режим готовки{% else %}Дайындау режимі{% endif %} · SmartChef</title>
+  <link rel="stylesheet" href="{% static 'recipes/style.css' %}">
+  <script src="{% static 'recipes/cooking.js' %}" defer></script>
+</head>
+<body>
+  <div class="page cooking-page">
+    <header class="topbar">
+      <div>
+        <p class="tagline">{% if language == "ru" %}Режим готовки{% else %}Дайындау режимі{% endif %}</p>
+        <h1 class="brand cooking-title">{{ recipe.title }}</h1>
+      </div>
+      <a class="link-button" href="{{ exit_url }}" id="cooking-exit">
+        {% if language == "ru" %}✕ Выйти к рецепту{% else %}✕ Рецептке шығу{% endif %}
+      </a>
+    </header>
+
+    <section class="card cooking-card" id="cooking-app" aria-live="polite">
+      <div class="cooking-progress">
+        <span id="cooking-position"></span>
+        <span id="cooking-done"></span>
+      </div>
+      <div class="progress-bar" aria-hidden="true"><div id="cooking-bar"></div></div>
+
+      <div id="cooking-step-view">
+        <h2 id="cooking-step-label" tabindex="-1"></h2>
+        <p id="cooking-step-text" class="cooking-step-text"></p>
+        <div class="cooking-buttons">
+          <button type="button" class="ghost" id="cooking-back">
+            {% if language == "ru" %}← Назад{% else %}← Артқа{% endif %}
+          </button>
+          <button type="button" class="primary" id="cooking-confirm">
+            {% if language == "ru" %}✓ Готово, дальше{% else %}✓ Орындадым{% endif %}
+          </button>
+        </div>
+      </div>
+
+      <div id="cooking-finish" hidden>
+        <h2 tabindex="-1" id="cooking-finish-title">{% if language == "ru" %}🎉 Блюдо готово!{% else %}🎉 Тағам дайын!{% endif %}</h2>
+        <p>{% if language == "ru" %}Все шаги выполнены.{% else %}Барлық қадам орындалды.{% endif %}</p>
+        <div class="cooking-buttons">
+          <button type="button" class="ghost" id="cooking-restart">
+            {% if language == "ru" %}↺ Начать заново{% else %}↺ Қайта бастау{% endif %}
+          </button>
+          <a class="link-button primary-link" href="{{ exit_url }}">
+            {% if language == "ru" %}К рецепту{% else %}Рецептке оралу{% endif %}
+          </a>
+        </div>
+      </div>
+
+      <noscript>
+        <ol class="steps-list">
+          {% for step in recipe.steps %}<li>{{ step }}</li>{% endfor %}
+        </ol>
+      </noscript>
+    </section>
+
+    <section class="card">
+      <h3>{% if language == "ru" %}Ингредиенты{% else %}Ингредиенттер{% endif %}</h3>
+      <ul class="ingredients">
+        {% for item in recipe.ingredients %}<li>{{ item }}</li>{% endfor %}
+      </ul>
+    </section>
+  </div>
+
+  {{ cooking_data|json_script:"cooking-data" }}
+</body>
+</html>
