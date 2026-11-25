@@ -1,0 +1,77 @@
+{% load static %}<!DOCTYPE html>
+<html lang="{{ language }}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SmartChef</title>
+  <link rel="stylesheet" href="{% static 'recipes/style.css' %}">
+</head>
+<body>
+  <main class="page">
+    <header>
+      <h1>SmartChef</h1>
+      <p class="subtitle">
+        {% if language == "ru" %}Рецепт из продуктов, которые есть дома{% else %}Үйдегі өнімдерден рецепт{% endif %}
+      </p>
+    </header>
+
+    <form method="post" class="card">
+      {% csrf_token %}
+
+      <fieldset class="languages">
+        <legend>{% if language == "ru" %}Язык{% else %}Тіл{% endif %}</legend>
+        <label><input type="radio" name="language" value="kk" {% if language == "kk" %}checked{% endif %}> Қазақша</label>
+        <label><input type="radio" name="language" value="ru" {% if language == "ru" %}checked{% endif %}> Русский</label>
+        <button type="submit" name="action" value="language" class="secondary">
+          {% if language == "ru" %}Применить язык{% else %}Тілді қолдану{% endif %}
+        </button>
+      </fieldset>
+
+      <label for="products">{% if language == "ru" %}Продукты (через запятую){% else %}Өнімдер (үтір арқылы){% endif %}</label>
+      <textarea id="products" name="products" rows="4" maxlength="500"
+        placeholder="{% if language == 'ru' %}картофель, яйца, сыр{% else %}картоп, жұмыртқа, ірімшік{% endif %}">{{ products }}</textarea>
+
+      <div class="row">
+        <label for="minutes">{% if language == "ru" %}Время готовки{% else %}Пісіру уақыты{% endif %}</label>
+        <select id="minutes" name="minutes">
+          <option value="15" {% if minutes == "15" %}selected{% endif %}>15 {% if language == "ru" %}мин{% else %}мин{% endif %}</option>
+          <option value="30" {% if minutes == "30" %}selected{% endif %}>30 {% if language == "ru" %}мин{% else %}мин{% endif %}</option>
+          <option value="60" {% if minutes == "60" %}selected{% endif %}>60 {% if language == "ru" %}мин{% else %}мин{% endif %}</option>
+        </select>
+      </div>
+
+      <label class="check">
+        <input type="checkbox" name="vegetarian" value="1" {% if vegetarian %}checked{% endif %}>
+        {% if language == "ru" %}Без мяса{% else %}Етсіз{% endif %}
+      </label>
+
+      <button type="submit" name="action" value="generate" class="primary">
+        {% if language == "ru" %}Создать рецепт{% else %}Рецепт жасау{% endif %}
+      </button>
+    </form>
+
+    {% if error %}
+      <p class="error">{{ error }}</p>
+    {% endif %}
+
+    {% if recipe %}
+      <section class="card recipe">
+        <h2>{% if language == "ru" %}Ваш рецепт{% else %}Сіздің рецептіңіз{% endif %}</h2>
+        <div class="recipe-text">{{ recipe }}</div>
+        {% if can_save %}
+          <form method="post" action="{% url 'recipes:save_recipe' %}" class="save-form">
+            {% csrf_token %}
+            <button type="submit" class="primary">{% if language == "ru" %}Сохранить{% else %}Сақтау{% endif %}</button>
+          </form>
+        {% endif %}
+      </section>
+    {% endif %}
+
+    <p class="nav-link">
+      <a href="{% url 'recipes:saved_recipes' %}?language={{ language }}">
+        {% if language == "ru" %}Мои рецепты →{% else %}Менің рецепттерім →{% endif %}
+      </a>
+    </p>
+  </main>
+</body>
+</html>

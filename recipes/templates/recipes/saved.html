@@ -1,0 +1,48 @@
+{% load static %}<!DOCTYPE html>
+<html lang="{{ language }}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% if language == "ru" %}Мои рецепты{% else %}Менің рецепттерім{% endif %} · SmartChef</title>
+  <link rel="stylesheet" href="{% static 'recipes/style.css' %}">
+</head>
+<body>
+  <div class="page">
+    <header class="topbar">
+      <div>
+        <h1 class="brand">🍳 SmartChef</h1>
+        <p class="tagline">{% if language == "ru" %}Мои рецепты{% else %}Менің рецепттерім{% endif %}</p>
+      </div>
+      <nav class="topbar-actions">
+        <a class="link-button" href="?language=kk" {% if language == "kk" %}aria-current="true"{% endif %}>Қазақша</a>
+        <a class="link-button" href="?language=ru" {% if language == "ru" %}aria-current="true"{% endif %}>Русский</a>
+        <a class="link-button primary-link" href="{% url 'recipes:index' %}?language={{ language }}">
+          {% if language == "ru" %}← Новый рецепт{% else %}← Жаңа рецепт{% endif %}
+        </a>
+      </nav>
+    </header>
+
+    <div class="saved-list">
+      {% for item in saved_recipes %}
+        <article class="card recipe-card">
+          <dl class="meta">
+            <div><dt>{% if language == "ru" %}Продукты{% else %}Өнімдер{% endif %}</dt><dd>{{ item.products }}</dd></div>
+            <div><dt>{% if language == "ru" %}Время{% else %}Уақыты{% endif %}</dt><dd>{{ item.minutes }} мин</dd></div>
+            <div><dt>{% if language == "ru" %}Язык рецепта{% else %}Рецепт тілі{% endif %}</dt><dd>{% if item.language == "ru" %}Русский{% else %}Қазақша{% endif %}</dd></div>
+            <div><dt>{% if language == "ru" %}Сохранено{% else %}Сақталған күні{% endif %}</dt><dd>{{ item.created_at|date:"d.m.Y H:i" }}</dd></div>
+            {% if item.vegetarian %}<div><dt>{% if language == "ru" %}Режим{% else %}Режим{% endif %}</dt><dd>{% if language == "ru" %}Без мяса{% else %}Етсіз{% endif %}</dd></div>{% endif %}
+          </dl>
+          <div class="recipe-text">{{ item.recipe }}</div>
+        </article>
+      {% empty %}
+        <div class="card empty">
+          <p>{% if language == "ru" %}Сохранённых рецептов пока нет.{% else %}Әзірге сақталған рецепт жоқ.{% endif %}</p>
+          <a class="link-button primary-link" href="{% url 'recipes:index' %}?language={{ language }}">
+            {% if language == "ru" %}Создать рецепт{% else %}Рецепт жасау{% endif %}
+          </a>
+        </div>
+      {% endfor %}
+    </div>
+  </div>
+</body>
+</html>
